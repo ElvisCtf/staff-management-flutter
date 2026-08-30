@@ -20,10 +20,8 @@ class AppRouter {
         );
       case staffDirectory:
         return MaterialPageRoute<void>(
-          builder: (_) => StaffDirectoryScreen(
-            staffRepository: sl(),
-            sessionStore: sl(),
-          ),
+          builder: (_) =>
+              StaffDirectoryScreen(staffRepository: sl(), sessionStore: sl()),
           settings: settings,
         );
       default:

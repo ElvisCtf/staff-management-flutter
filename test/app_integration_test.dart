@@ -81,8 +81,9 @@ void main() {
     expect(find.text('LOGIN'), findsOneWidget);
   });
 
-  testWidgets('login routes to Staff Directory with data + token masked',
-      (tester) async {
+  testWidgets('login routes to Staff Directory with data + token masked', (
+    tester,
+  ) async {
     await login(tester);
 
     expect(loginCalls, hasLength(1));
@@ -92,8 +93,9 @@ void main() {
     expect(find.text('u1@reqres.in'), findsOneWidget); // page 1
   });
 
-  testWidgets('short first page auto-loads page 2 without scrolling',
-      (tester) async {
+  testWidgets('short first page auto-loads page 2 without scrolling', (
+    tester,
+  ) async {
     await login(tester);
     await tester.pumpAndSettle();
 
@@ -102,8 +104,9 @@ void main() {
     expect(find.text('Load more'), findsNothing); // reached last page
   });
 
-  testWidgets('revealing token then logging out returns to Login',
-      (tester) async {
+  testWidgets('revealing token then logging out returns to Login', (
+    tester,
+  ) async {
     await login(tester);
 
     await tester.tap(find.byTooltip('Show token'));

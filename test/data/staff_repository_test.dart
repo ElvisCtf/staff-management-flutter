@@ -18,23 +18,25 @@ void main() {
   });
 
   test('maps DTO page to domain StaffPage', () async {
-    when(() => service.fetchUsers(any())).thenAnswer((_) async => const Success(
-          UsersPageDto(
-            page: 1,
-            perPage: 1,
-            total: 1,
-            totalPages: 1,
-            data: [
-              UserDto(
-                id: 4,
-                email: 'a@b.co',
-                firstName: 'Ann',
-                lastName: 'Lee',
-                avatar: 'u.png',
-              ),
-            ],
-          ),
-        ));
+    when(() => service.fetchUsers(any())).thenAnswer(
+      (_) async => const Success(
+        UsersPageDto(
+          page: 1,
+          perPage: 1,
+          total: 1,
+          totalPages: 1,
+          data: [
+            UserDto(
+              id: 4,
+              email: 'a@b.co',
+              firstName: 'Ann',
+              lastName: 'Lee',
+              avatar: 'u.png',
+            ),
+          ],
+        ),
+      ),
+    );
 
     final r = await repo.fetchPage(1);
     final page = r.dataOrNull;

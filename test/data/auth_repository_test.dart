@@ -58,7 +58,9 @@ void main() {
     stubService(const Success(LoginResponseDto(token: 't')));
     await repo.login(email: 'x@y.com', password: 'secret');
 
-    final req = verify(() => service.login(captureAny())).captured.single as LoginRequest;
+    final req =
+        verify(() => service.login(captureAny())).captured.single
+            as LoginRequest;
     expect(req.email, 'x@y.com');
     expect(req.password, 'secret');
   });

@@ -35,9 +35,29 @@ the resulting commits per phase.
 | 0 | Scaffold, docs, secrets config | main | `chore: scaffold flutter project, docs, and secure env config` |
 | 1 | Core: Result, ApiClient, theme, DI | main | `feat(core): add network, result and DI foundations` |
 | 2 | Login feature + tests | feature/login | `feat(auth)`, `feat(login)`, `fix(login)` x2 → merge |
-| 3 | Staff Directory feature + tests | feature/staff-directory | `feat(staff)` data layer, `feat(staff)` presentation |
-| 4 | Navigation & session integration | main | |
-| 5 | Polish, hardening, docs | main | |
+| 3 | Staff Directory feature + tests | feature/staff-directory | `feat(staff)` x2, `fix(staff)` auto-load → merge |
+| 4 | Navigation, crash guards, integration tests | main | `feat(app): add global crash guards and end-to-end integration tests` |
+| 5 | Polish, format, docs | main | _(this phase)_ |
+
+## Review-driven corrections (human feedback loop)
+
+The human reviewer ran the app on iOS + Android simulators and filed concrete
+issues, each fixed with tests before re-review:
+
+1. **LOGIN title centering** — `fix(login): center LOGIN title horizontally`.
+2. **Form too low** — `fix(login): bias login form toward top`.
+3. **Premature merge discipline** — history was rewritten so `feature/login`
+   merged once at its final tip; rule adopted: never merge a feature branch to
+   `main` without explicit approval.
+4. **"Load more" not appearing** — root-caused to page-1 content being shorter
+   than the viewport (scroll listener could never fire) →
+   `fix(staff): auto-load next page without manual press` (post-frame
+   bottom-proximity check + passive footer, auto-trigger on both short and long
+   lists).
+
+This log demonstrates the agent producing a plan, self-verifying with
+`flutter analyze` + `flutter test` before every commit, and iterating against
+human runtime review.
 
 > This table is updated by the agent as each phase lands, showing the direct
 > link between agent decisions and Git history.

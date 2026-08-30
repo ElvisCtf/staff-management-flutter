@@ -52,8 +52,10 @@ lib/
 
 - Immutable models: all fields `final`; provide `fromJson` factories.
 - Repositories depend on abstractions (interfaces) injected via constructor.
-- Dependencies registered once in `core/di/injector.dart` (get_it) and exposed
-  to the widget tree via `provider`.
+- Long-lived dependencies (ApiClient, services, repositories, SessionStore) are
+  registered once in `core/di/injector.dart` (get_it). ViewModels are built at
+  each feature's composition-root `*Screen` and passed into the lean `*View`;
+  the View observes them with `AnimatedBuilder`/`ListenableBuilder`.
 - Every network call returns `Result<T>`; ViewModels never `throw` to the UI.
 - Follow `flutter_lints`; `flutter analyze` must be clean before committing.
 

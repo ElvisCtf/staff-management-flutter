@@ -68,10 +68,8 @@ class StaffDirectoryViewModel extends ChangeNotifier {
         clearLoadMoreFailure: true,
       ),
       // Keep already-loaded pages; surface a retriable footer error.
-      onFailure: (failure) => _state.copyWith(
-        isLoadingMore: false,
-        loadMoreFailure: failure,
-      ),
+      onFailure: (failure) =>
+          _state.copyWith(isLoadingMore: false, loadMoreFailure: failure),
     );
     notifyListeners();
   }

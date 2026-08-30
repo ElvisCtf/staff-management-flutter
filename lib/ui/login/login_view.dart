@@ -80,7 +80,9 @@ class _LoginViewState extends State<LoginView> {
               vertical: 24,
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: AppTheme.maxContentWidth),
+              constraints: const BoxConstraints(
+                maxWidth: AppTheme.maxContentWidth,
+              ),
               child: Form(
                 key: _formKey,
                 child: AutofillGroup(
@@ -111,7 +113,8 @@ class _LoginViewState extends State<LoginView> {
                         obscureText: !state.passwordVisible,
                         textInputAction: TextInputAction.done,
                         autofillHints: const [AutofillHints.password],
-                        onToggleVisibility: widget.viewModel.togglePasswordVisibility,
+                        onToggleVisibility:
+                            widget.viewModel.togglePasswordVisibility,
                         onSubmitted: (_) => _submit(),
                         validator: LoginValidators.password,
                       ),

@@ -30,10 +30,10 @@ void main() {
   tearDown(() => api.dispose());
 
   http.Response resp(int code, [Object? body]) => http.Response(
-        body is String ? body : jsonEncode(body),
-        code,
-        headers: const {'content-type': 'application/json'},
-      );
+    body is String ? body : jsonEncode(body),
+    code,
+    headers: const {'content-type': 'application/json'},
+  );
 
   group('headers & url', () {
     test('GET sends x-api-key and builds url with query', () async {
@@ -62,9 +62,11 @@ void main() {
       when(() => client.get(any(), headers: any(named: 'headers')))
           .thenAnswer((_) async => resp(200, {}));
       await noKey.get('/y');
-      final headers = verify(
-        () => client.get(any(), headers: captureAny(named: 'headers')),
-      ).captured.single as Map<String, String>;
+      final headers =
+          verify(() => client.get(any(), headers: captureAny(named: 'headers')))
+                  .captured
+                  .single
+              as Map<String, String>;
       expect(headers.containsKey('x-api-key'), isFalse);
       noKey.dispose();
     });
@@ -83,9 +85,13 @@ void main() {
     });
 
     test('empty body decodes to null', () async {
-      when(() => client.post(any(),
-              headers: any(named: 'headers'), body: any(named: 'body')))
-          .thenAnswer((_) async => http.Response('', 204));
+      when(
+        () => client.post(
+          any(),
+          headers: any(named: 'headers'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async => http.Response('', 204));
       final r = await api.post('/logout', body: {'a': 1});
       expect((r as Success<ApiResponse>).data.body, isNull);
       expect(r.data.statusCode, 204);

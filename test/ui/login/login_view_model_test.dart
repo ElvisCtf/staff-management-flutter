@@ -19,8 +19,12 @@ void main() {
   });
 
   void stubLogin(Result<AuthSession> result) {
-    when(() => repo.login(email: any(named: 'email'), password: any(named: 'password')))
-        .thenAnswer((_) async => result);
+    when(
+      () => repo.login(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) async => result);
   }
 
   test('starts in idle state', () {
@@ -45,11 +49,17 @@ void main() {
 
     await vm.login(email: ' eve.holt@reqres.in ', password: 'cityslicka');
 
-    expect(statuses, containsAllInOrder([LoginStatus.loading, LoginStatus.success]));
+    expect(
+      statuses,
+      containsAllInOrder([LoginStatus.loading, LoginStatus.success]),
+    );
     expect(vm.state.session, session);
     // email is trimmed before hitting the repository
     final captured = verify(
-      () => repo.login(email: captureAny(named: 'email'), password: any(named: 'password')),
+      () => repo.login(
+        email: captureAny(named: 'email'),
+        password: any(named: 'password'),
+      ),
     ).captured.single;
     expect(captured, 'eve.holt@reqres.in');
   });
@@ -83,8 +93,12 @@ void main() {
 
   test('retry re-invokes login with last credentials', () async {
     var call = 0;
-    when(() => repo.login(email: any(named: 'email'), password: any(named: 'password')))
-        .thenAnswer((_) async {
+    when(
+      () => repo.login(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) async {
       call++;
       return call == 1
           ? const FailureResult(NetworkFailure())
@@ -101,8 +115,12 @@ void main() {
 
   test('ignores a second login while loading', () async {
     final gate = <int>[0];
-    when(() => repo.login(email: any(named: 'email'), password: any(named: 'password')))
-        .thenAnswer((_) async {
+    when(
+      () => repo.login(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) async {
       gate[0]++;
       await Future<void>.delayed(const Duration(milliseconds: 20));
       return const Success(AuthSession(token: 'tk'));

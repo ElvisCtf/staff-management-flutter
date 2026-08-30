@@ -9,12 +9,12 @@ import 'package:staff_management_flutter/ui/staff_directory/staff_directory_stat
 import 'package:staff_management_flutter/ui/staff_directory/staff_directory_view_model.dart';
 
 StaffMember _member(int id) => StaffMember(
-      id: id,
-      email: 'u$id@reqres.in',
-      firstName: 'First$id',
-      lastName: 'Last$id',
-      avatarUrl: '',
-    );
+  id: id,
+  email: 'u$id@reqres.in',
+  firstName: 'First$id',
+  lastName: 'Last$id',
+  avatarUrl: '',
+);
 
 class _FakeStaffRepository implements StaffRepository {
   _FakeStaffRepository(this.pages);
@@ -32,12 +32,12 @@ class _FakeStaffRepository implements StaffRepository {
 }
 
 StaffPage _page(int n, List<StaffMember> items, int totalPages) => StaffPage(
-      items: items,
-      page: n,
-      perPage: items.length,
-      total: totalPages * items.length,
-      totalPages: totalPages,
-    );
+  items: items,
+  page: n,
+  perPage: items.length,
+  total: totalPages * items.length,
+  totalPages: totalPages,
+);
 
 void main() {
   late SessionStore store;
@@ -69,7 +69,10 @@ void main() {
     expect(vm.state.members.length, 2);
     expect(vm.state.hasMore, isTrue);
     expect(repo.requested, [1]);
-    expect(statuses, containsAllInOrder([StaffListStatus.loading, StaffListStatus.ready]));
+    expect(
+      statuses,
+      containsAllInOrder([StaffListStatus.loading, StaffListStatus.ready]),
+    );
   });
 
   test('loadMore appends next page without dropping prior items', () async {
@@ -140,17 +143,20 @@ void main() {
     expect(vm2.state.members.map((m) => m.id), [1, 2]);
   });
 
-  test('initial failure sets a fatal error state; load again retries', () async {
-    final repo = _FakeStaffRepository({
-      1: const FailureResult(ServerFailure()),
-    });
-    final vm = buildVm(repo);
-    await vm.load();
+  test(
+    'initial failure sets a fatal error state; load again retries',
+    () async {
+      final repo = _FakeStaffRepository({
+        1: const FailureResult(ServerFailure()),
+      });
+      final vm = buildVm(repo);
+      await vm.load();
 
-    expect(vm.state.status, StaffListStatus.failure);
-    expect(vm.state.hasInitialError, isTrue);
-    expect(vm.state.initialFailure, isA<ServerFailure>());
-  });
+      expect(vm.state.status, StaffListStatus.failure);
+      expect(vm.state.hasInitialError, isTrue);
+      expect(vm.state.initialFailure, isA<ServerFailure>());
+    },
+  );
 
   test('toggleTokenVisibility flips flag', () {
     final vm = buildVm(_FakeStaffRepository({}));

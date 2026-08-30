@@ -16,19 +16,18 @@ sealed class Result<T> {
 
   /// Transforms the wrapped data, preserving failures untouched.
   Result<R> map<R>(R Function(T data) transform) => switch (this) {
-        Success<T>(:final data) => Success(transform(data)),
-        FailureResult<T>(:final failure) => FailureResult<R>(failure),
-      };
+    Success<T>(:final data) => Success(transform(data)),
+    FailureResult<T>(:final failure) => FailureResult<R>(failure),
+  };
 
   /// Folds both cases into a single value (exhaustiveness enforced by switch).
   R when<R>({
     required R Function(T data) onSuccess,
     required R Function(Failure failure) onFailure,
-  }) =>
-      switch (this) {
-        Success<T>(:final data) => onSuccess(data),
-        FailureResult<T>(:final failure) => onFailure(failure),
-      };
+  }) => switch (this) {
+    Success<T>(:final data) => onSuccess(data),
+    FailureResult<T>(:final failure) => onFailure(failure),
+  };
 }
 
 final class Success<T> extends Result<T> {

@@ -57,10 +57,12 @@ class StaffDirectoryState {
       currentPage: currentPage ?? this.currentPage,
       hasMore: hasMore ?? this.hasMore,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
-      loadMoreFailure:
-          clearLoadMoreFailure ? null : (loadMoreFailure ?? this.loadMoreFailure),
-      initialFailure:
-          clearInitialFailure ? null : (initialFailure ?? this.initialFailure),
+      loadMoreFailure: clearLoadMoreFailure
+          ? null
+          : (loadMoreFailure ?? this.loadMoreFailure),
+      initialFailure: clearInitialFailure
+          ? null
+          : (initialFailure ?? this.initialFailure),
       tokenVisible: tokenVisible ?? this.tokenVisible,
     );
   }

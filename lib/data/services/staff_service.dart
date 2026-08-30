@@ -12,17 +12,16 @@ class StaffService {
   static const String _endpoint = '/users';
 
   Future<Result<UsersPageDto>> fetchUsers(int page) async {
-    final result = await apiClient.get(
-      _endpoint,
-      query: {'page': page},
-    );
+    final result = await apiClient.get(_endpoint, query: {'page': page});
 
     return switch (result) {
-      Success<ApiResponse>(:final data) => data.isSuccessful
-          ? _decode(data.body)
-          : FailureResult<UsersPageDto>(failureForStatus(data.statusCode)),
-      FailureResult<ApiResponse>(:final failure) =>
-        FailureResult<UsersPageDto>(failure),
+      Success<ApiResponse>(:final data) =>
+        data.isSuccessful
+            ? _decode(data.body)
+            : FailureResult<UsersPageDto>(failureForStatus(data.statusCode)),
+      FailureResult<ApiResponse>(:final failure) => FailureResult<UsersPageDto>(
+        failure,
+      ),
     };
   }
 

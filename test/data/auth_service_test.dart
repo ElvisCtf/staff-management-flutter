@@ -11,7 +11,10 @@ class _MockApiClient extends Mock implements ApiClient {}
 void main() {
   late _MockApiClient api;
   late AuthService service;
-  const request = LoginRequest(email: 'eve.holt@reqres.in', password: 'cityslicka');
+  const request = LoginRequest(
+    email: 'eve.holt@reqres.in',
+    password: 'cityslicka',
+  );
 
   setUp(() {
     api = _MockApiClient();
@@ -20,12 +23,19 @@ void main() {
   });
 
   void stubResult(Result<ApiResponse> result) {
-    when(() => api.post(any(), body: any(named: 'body'), query: any(named: 'query')))
-        .thenAnswer((_) async => result);
+    when(
+      () => api.post(
+        any(),
+        body: any(named: 'body'),
+        query: any(named: 'query'),
+      ),
+    ).thenAnswer((_) async => result);
   }
 
   test('returns DTO on 200 with token', () async {
-    stubResult(const Success(ApiResponse(statusCode: 200, body: {'token': 'QpwL5'})));
+    stubResult(
+      const Success(ApiResponse(statusCode: 200, body: {'token': 'QpwL5'})),
+    );
     final r = await service.login(request);
     final dto = r.dataOrNull;
     expect(dto, isNotNull);
@@ -33,7 +43,9 @@ void main() {
   });
 
   test('sends delay=5 query and JSON body', () async {
-    stubResult(const Success(ApiResponse(statusCode: 200, body: {'token': 'x'})));
+    stubResult(
+      const Success(ApiResponse(statusCode: 200, body: {'token': 'x'})),
+    );
     await service.login(request);
 
     final body = verify(
@@ -50,7 +62,11 @@ void main() {
   });
 
   test('400 maps to AuthFailure', () async {
-    stubResult(const Success(ApiResponse(statusCode: 400, body: {'error': 'Missing password'})));
+    stubResult(
+      const Success(
+        ApiResponse(statusCode: 400, body: {'error': 'Missing password'}),
+      ),
+    );
     final r = await service.login(request);
     expect(r.failureOrNull, isA<AuthFailure>());
   });

@@ -28,9 +28,7 @@ void main() {
     });
 
     test('tolerates missing/incorrect fields', () {
-      final dto = UsersPageDto.fromJson(const {
-        'data': 'not-a-list',
-      });
+      final dto = UsersPageDto.fromJson(const {'data': 'not-a-list'});
       expect(dto.page, 1);
       expect(dto.totalPages, 0);
       expect(dto.data, isEmpty);
@@ -53,14 +51,16 @@ void main() {
         ],
       );
       final page = dto.toDomain();
-      expect(page.items.single,
-          const StaffMember(
-            id: 7,
-            email: 'm@m.io',
-            firstName: 'Mad',
-            lastName: 'Michael',
-            avatarUrl: 'a',
-          ));
+      expect(
+        page.items.single,
+        const StaffMember(
+          id: 7,
+          email: 'm@m.io',
+          firstName: 'Mad',
+          lastName: 'Michael',
+          avatarUrl: 'a',
+        ),
+      );
       expect(page.hasMore, isTrue);
     });
   });
@@ -68,7 +68,15 @@ void main() {
   group('StaffPage.hasMore', () {
     test('true while current page < total_pages and items present', () {
       const page = StaffPage(
-        items: [StaffMember(id: 1, email: '', firstName: '', lastName: '', avatarUrl: '')],
+        items: [
+          StaffMember(
+            id: 1,
+            email: '',
+            firstName: '',
+            lastName: '',
+            avatarUrl: '',
+          ),
+        ],
         page: 1,
         perPage: 6,
         total: 12,
@@ -79,7 +87,15 @@ void main() {
 
     test('false on last page', () {
       const page = StaffPage(
-        items: [StaffMember(id: 1, email: '', firstName: '', lastName: '', avatarUrl: '')],
+        items: [
+          StaffMember(
+            id: 1,
+            email: '',
+            firstName: '',
+            lastName: '',
+            avatarUrl: '',
+          ),
+        ],
         page: 2,
         perPage: 6,
         total: 12,
@@ -89,7 +105,13 @@ void main() {
     });
 
     test('false for an empty page (guards requests past the end)', () {
-      const page = StaffPage(items: [], page: 3, perPage: 6, total: 12, totalPages: 5);
+      const page = StaffPage(
+        items: [],
+        page: 3,
+        perPage: 6,
+        total: 12,
+        totalPages: 5,
+      );
       expect(page.hasMore, isFalse);
     });
 

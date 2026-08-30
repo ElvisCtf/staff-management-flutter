@@ -7,8 +7,7 @@ class AuthSession {
 
   @override
   bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is AuthSession && other.token == token;
+      identical(this, other) || other is AuthSession && other.token == token;
 
   @override
   int get hashCode => token.hashCode;

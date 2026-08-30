@@ -44,11 +44,11 @@ class StaffPage {
   });
 
   const StaffPage.empty()
-      : items = const [],
-        page = 0,
-        perPage = 0,
-        total = 0,
-        totalPages = 0;
+    : items = const [],
+      page = 0,
+      perPage = 0,
+      total = 0,
+      totalPages = 0;
 
   final List<StaffMember> items;
   final int page;

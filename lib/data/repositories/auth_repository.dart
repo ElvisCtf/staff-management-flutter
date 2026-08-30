@@ -15,10 +15,7 @@ abstract interface class AuthRepository {
 /// Concrete repository: orchestrates the service, maps DTO -> domain, and
 /// persists the successful session into the in-memory [SessionStoreSink].
 class AuthRepositoryImpl implements AuthRepository {
-  AuthRepositoryImpl({
-    required this.service,
-    required this.sessionSink,
-  });
+  AuthRepositoryImpl({required this.service, required this.sessionSink});
 
   final AuthService service;
   final SessionStoreSink sessionSink;

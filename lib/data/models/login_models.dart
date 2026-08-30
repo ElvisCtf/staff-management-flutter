@@ -5,10 +5,7 @@ class LoginRequest {
   final String email;
   final String password;
 
-  Map<String, dynamic> toJson() => {
-        'email': email,
-        'password': password,
-      };
+  Map<String, dynamic> toJson() => {'email': email, 'password': password};
 }
 
 /// Raw response DTO for `POST /login`.
@@ -18,7 +15,5 @@ class LoginResponseDto {
   final String token;
 
   factory LoginResponseDto.fromJson(Map<String, dynamic> json) =>
-      LoginResponseDto(
-        token: (json['token'] as String?) ?? '',
-      );
+      LoginResponseDto(token: (json['token'] as String?) ?? '');
 }

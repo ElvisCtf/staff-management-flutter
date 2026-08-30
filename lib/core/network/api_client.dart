@@ -43,35 +43,30 @@ class ApiClient {
         ? baseUrl.substring(0, baseUrl.length - 1)
         : baseUrl;
     final normalizedPath = path.startsWith('/') ? path : '/$path';
-    return Uri.parse('$normalizedBase$normalizedPath').replace(
-      queryParameters: query?.map((k, v) => MapEntry(k, '$v')),
-    );
+    return Uri.parse('$normalizedBase$normalizedPath')
+        .replace(queryParameters: query?.map((k, v) => MapEntry(k, '$v')));
   }
 
   Map<String, String> get _headers => {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Accept': 'application/json',
-        if (apiKey.isNotEmpty) 'x-api-key': apiKey,
-      };
+    'Content-Type': 'application/json; charset=utf-8',
+    'Accept': 'application/json',
+    if (apiKey.isNotEmpty) 'x-api-key': apiKey,
+  };
 
-  Future<Result<ApiResponse>> get(
-    String path, {
-    Map<String, dynamic>? query,
-  }) =>
+  Future<Result<ApiResponse>> get(String path, {Map<String, dynamic>? query}) =>
       _send(() => httpClient.get(_uri(path, query), headers: _headers));
 
   Future<Result<ApiResponse>> post(
     String path, {
     Object? body,
     Map<String, dynamic>? query,
-  }) =>
-      _send(
-        () => httpClient.post(
-          _uri(path, query),
-          headers: _headers,
-          body: body == null ? null : jsonEncode(body),
-        ),
-      );
+  }) => _send(
+    () => httpClient.post(
+      _uri(path, query),
+      headers: _headers,
+      body: body == null ? null : jsonEncode(body),
+    ),
+  );
 
   Future<Result<ApiResponse>> _send(
     Future<http.Response> Function() request,
@@ -113,7 +108,7 @@ class ApiClient {
 
 /// Maps an HTTP status code to the appropriate [Failure].
 Failure failureForStatus(int statusCode) => switch (statusCode) {
-      400 || 401 || 403 => const AuthFailure(),
-      >= 500 => const ServerFailure(),
-      _ => const UnexpectedFailure(),
-    };
+  400 || 401 || 403 => const AuthFailure(),
+  >= 500 => const ServerFailure(),
+  _ => const UnexpectedFailure(),
+};

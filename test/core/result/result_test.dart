@@ -36,14 +36,8 @@ void main() {
     test('when folds both branches', () {
       const Result<String> ok = Success('hi');
       const Result<String> bad = FailureResult(NetworkFailure());
-      expect(
-        ok.when(onSuccess: (d) => d, onFailure: (_) => 'err'),
-        'hi',
-      );
-      expect(
-        bad.when(onSuccess: (d) => d, onFailure: (_) => 'err'),
-        'err',
-      );
+      expect(ok.when(onSuccess: (d) => d, onFailure: (_) => 'err'), 'hi');
+      expect(bad.when(onSuccess: (d) => d, onFailure: (_) => 'err'), 'err');
     });
   });
 

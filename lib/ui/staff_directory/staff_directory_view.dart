@@ -59,7 +59,9 @@ class _StaffDirectoryViewState extends State<StaffDirectoryView> {
       if (!mounted) return;
       final state = widget.viewModel.state;
       // A failed append requires an explicit Retry, never an auto-loop.
-      if (!state.hasMore || state.isLoadingMore || state.loadMoreFailure != null) {
+      if (!state.hasMore ||
+          state.isLoadingMore ||
+          state.loadMoreFailure != null) {
         return;
       }
       if (!_scrollController.hasClients) return;
@@ -83,10 +85,7 @@ class _StaffDirectoryViewState extends State<StaffDirectoryView> {
           ),
           title: const Text('Staff List'),
         ),
-        body: SafeArea(
-          top: false,
-          child: _buildBody(context),
-        ),
+        body: SafeArea(top: false, child: _buildBody(context)),
       ),
     );
   }
@@ -95,48 +94,50 @@ class _StaffDirectoryViewState extends State<StaffDirectoryView> {
     final state = widget.viewModel.state;
 
     return switch (state.status) {
-      StaffListStatus.idle || StaffListStatus.loading =>
-        const Center(child: CircularProgressIndicator()),
+      StaffListStatus.idle || StaffListStatus.loading => const Center(
+        child: CircularProgressIndicator(),
+      ),
       StaffListStatus.failure => _InitialError(
-          message: state.initialFailure?.message ?? 'Server Error',
-          onRetry: widget.viewModel.load,
-        ),
+        message: state.initialFailure?.message ?? 'Server Error',
+        onRetry: widget.viewModel.load,
+      ),
       StaffListStatus.ready => Column(
-          children: [
-            _TokenBar(
-              token: widget.viewModel.token,
-              visible: state.tokenVisible,
-              onToggle: widget.viewModel.toggleTokenVisibility,
-            ),
-            Expanded(
-              child: state.members.isEmpty
-                  ? const Center(child: Text('No staff found'))
-                  : ListView.separated(
-                      controller: _scrollController,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppTheme.gutter,
-                        vertical: 8,
-                      ),
-                      itemCount: state.members.length +
-                          (state.hasMore ||
-                                  state.isLoadingMore ||
-                                  state.loadMoreFailure != null
-                              ? 1
-                              : 0),
-                      itemBuilder: (context, index) {
-                        if (index < state.members.length) {
-                          return _StaffTile(member: state.members[index]);
-                        }
-                        return _ListFooter(
-                          state: state,
-                          onLoadMore: widget.viewModel.loadMore,
-                        );
-                      },
-                      separatorBuilder: (_, _) => const Divider(height: 1),
+        children: [
+          _TokenBar(
+            token: widget.viewModel.token,
+            visible: state.tokenVisible,
+            onToggle: widget.viewModel.toggleTokenVisibility,
+          ),
+          Expanded(
+            child: state.members.isEmpty
+                ? const Center(child: Text('No staff found'))
+                : ListView.separated(
+                    controller: _scrollController,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppTheme.gutter,
+                      vertical: 8,
                     ),
-            ),
-          ],
-        ),
+                    itemCount:
+                        state.members.length +
+                        (state.hasMore ||
+                                state.isLoadingMore ||
+                                state.loadMoreFailure != null
+                            ? 1
+                            : 0),
+                    itemBuilder: (context, index) {
+                      if (index < state.members.length) {
+                        return _StaffTile(member: state.members[index]);
+                      }
+                      return _ListFooter(
+                        state: state,
+                        onLoadMore: widget.viewModel.loadMore,
+                      );
+                    },
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                  ),
+          ),
+        ],
+      ),
     };
   }
 }
@@ -186,9 +187,11 @@ class _TokenBar extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: Icon(visible
-                ? Icons.visibility_off_outlined
-                : Icons.visibility_outlined),
+            icon: Icon(
+              visible
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+            ),
             tooltip: visible ? 'Hide token' : 'Show token',
             onPressed: token.isEmpty ? null : onToggle,
           ),

@@ -23,21 +23,36 @@ void main() {
   }
 
   test('200 returns parsed page and sends ?page=n', () async {
-    stub(const Success(ApiResponse(statusCode: 200, body: {
-      'page': 2,
-      'per_page': 6,
-      'total': 12,
-      'total_pages': 2,
-      'data': [
-        {'id': 7, 'email': 'a@b.c', 'first_name': 'A', 'last_name': 'B', 'avatar': 'x'},
-      ],
-    })));
+    stub(
+      const Success(
+        ApiResponse(
+          statusCode: 200,
+          body: {
+            'page': 2,
+            'per_page': 6,
+            'total': 12,
+            'total_pages': 2,
+            'data': [
+              {
+                'id': 7,
+                'email': 'a@b.c',
+                'first_name': 'A',
+                'last_name': 'B',
+                'avatar': 'x',
+              },
+            ],
+          },
+        ),
+      ),
+    );
 
     final r = await service.fetchUsers(2);
 
-    final query = verify(
-      () => api.get(any(), query: captureAny(named: 'query')),
-    ).captured.single as Map<String, dynamic>;
+    final query =
+        verify(() => api.get(any(), query: captureAny(named: 'query')))
+                .captured
+                .single
+            as Map<String, dynamic>;
     expect(query, {'page': 2});
     expect(r.dataOrNull?.page, 2);
     expect(r.dataOrNull?.data.single.firstName, 'A');

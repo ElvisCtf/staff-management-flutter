@@ -51,9 +51,11 @@ class AppTextField extends StatelessWidget {
         errorText: errorText,
         suffixIcon: isPassword
             ? IconButton(
-                icon: Icon(obscureText
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined),
+                icon: Icon(
+                  obscureText
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                ),
                 onPressed: onToggleVisibility,
                 tooltip: obscureText ? 'Show password' : 'Hide password',
               )

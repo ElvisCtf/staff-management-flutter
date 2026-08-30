@@ -22,9 +22,12 @@ class AuthService {
     );
 
     return switch (result) {
-      Success<ApiResponse>(:final data) => data.isSuccessful
-          ? _decode(data.body)
-          : FailureResult<LoginResponseDto>(failureForStatus(data.statusCode)),
+      Success<ApiResponse>(:final data) =>
+        data.isSuccessful
+            ? _decode(data.body)
+            : FailureResult<LoginResponseDto>(
+                failureForStatus(data.statusCode),
+              ),
       FailureResult<ApiResponse>(:final failure) =>
         FailureResult<LoginResponseDto>(failure),
     };

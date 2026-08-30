@@ -11,10 +11,8 @@ import 'package:staff_management_flutter/ui/login/login_view_model.dart';
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 /// Reads the `obscureText` flag of the last (password) `EditableText`.
-bool _passwordObscured(WidgetTester tester) => tester
-    .widgetList<EditableText>(find.byType(EditableText))
-    .last
-    .obscureText;
+bool _passwordObscured(WidgetTester tester) =>
+    tester.widgetList<EditableText>(find.byType(EditableText)).last.obscureText;
 
 Finder _field(int index) => find.byType(TextFormField).at(index);
 
@@ -38,8 +36,12 @@ void main() {
   }
 
   void stubLogin(Result<AuthSession> result, {Duration delay = Duration.zero}) {
-    when(() => repo.login(email: any(named: 'email'), password: any(named: 'password')))
-        .thenAnswer((_) async {
+    when(
+      () => repo.login(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    ).thenAnswer((_) async {
       if (delay > Duration.zero) await Future<void>.delayed(delay);
       return result;
     });
@@ -59,8 +61,9 @@ void main() {
     expect(_passwordObscured(tester), isTrue);
   });
 
-  testWidgets('invalid input shows field errors and does not call repository',
-      (tester) async {
+  testWidgets('invalid input shows field errors and does not call repository', (
+    tester,
+  ) async {
     await pump(tester);
     await tester.enterText(_field(0), 'nope');
     await tester.enterText(_field(1), '123');
@@ -68,14 +71,25 @@ void main() {
     await tester.pump();
 
     expect(find.text('Enter a valid email address'), findsOneWidget);
-    expect(find.text('Use only letters and numbers, 6–10 characters'), findsOneWidget);
+    expect(
+      find.text('Use only letters and numbers, 6–10 characters'),
+      findsOneWidget,
+    );
     verifyNever(
-        () => repo.login(email: any(named: 'email'), password: any(named: 'password')));
+      () => repo.login(
+        email: any(named: 'email'),
+        password: any(named: 'password'),
+      ),
+    );
   });
 
-  testWidgets('shows loading state then calls onLoggedIn on success', (tester) async {
-    stubLogin(const Success(AuthSession(token: 't')),
-        delay: const Duration(milliseconds: 100));
+  testWidgets('shows loading state then calls onLoggedIn on success', (
+    tester,
+  ) async {
+    stubLogin(
+      const Success(AuthSession(token: 't')),
+      delay: const Duration(milliseconds: 100),
+    );
     await pump(tester);
     await fillValidAndSubmit(tester);
     await tester.pump();
@@ -87,7 +101,9 @@ void main() {
     expect(loggedIn, 1);
   });
 
-  testWidgets('shows error banner on auth failure with OK action', (tester) async {
+  testWidgets('shows error banner on auth failure with OK action', (
+    tester,
+  ) async {
     stubLogin(const FailureResult(AuthFailure()));
     await pump(tester);
     await fillValidAndSubmit(tester);
@@ -98,8 +114,9 @@ void main() {
     expect(find.text('Retry'), findsNothing);
   });
 
-  testWidgets('shows Retry action on server failure and retrying clears it',
-      (tester) async {
+  testWidgets('shows Retry action on server failure and retrying clears it', (
+    tester,
+  ) async {
     stubLogin(const FailureResult(ServerFailure()));
     await pump(tester);
     await fillValidAndSubmit(tester);
@@ -114,7 +131,9 @@ void main() {
     expect(loggedIn, 1);
   });
 
-  testWidgets('tapping password visibility toggle unmasks field', (tester) async {
+  testWidgets('tapping password visibility toggle unmasks field', (
+    tester,
+  ) async {
     await pump(tester);
     expect(_passwordObscured(tester), isTrue);
     await tester.tap(find.byTooltip('Show password'));

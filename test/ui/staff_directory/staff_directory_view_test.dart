@@ -25,20 +25,20 @@ class _FakeRepo implements StaffRepository {
 }
 
 StaffMember _m(int id) => StaffMember(
-      id: id,
-      email: 'u$id@reqres.in',
-      firstName: 'First$id',
-      lastName: 'Last$id',
-      avatarUrl: '',
-    );
+  id: id,
+  email: 'u$id@reqres.in',
+  firstName: 'First$id',
+  lastName: 'Last$id',
+  avatarUrl: '',
+);
 
 StaffPage _page(int n, List<StaffMember> items, int totalPages) => StaffPage(
-      items: items,
-      page: n,
-      perPage: items.length,
-      total: totalPages * items.length,
-      totalPages: totalPages,
-    );
+  items: items,
+  page: n,
+  perPage: items.length,
+  total: totalPages * items.length,
+  totalPages: totalPages,
+);
 
 void main() {
   late SessionStore store;
@@ -54,7 +54,9 @@ void main() {
   ) async {
     vm = StaffDirectoryViewModel(repository: repo, sessionStore: store);
     await tester.pumpWidget(
-      MaterialApp(home: StaffDirectoryView(viewModel: vm, onLogout: () {})),
+      MaterialApp(
+        home: StaffDirectoryView(viewModel: vm, onLogout: () {}),
+      ),
     );
     await tester.pump(); // kick off initial load
     await tester.pumpAndSettle(); // settle to ready
@@ -62,7 +64,12 @@ void main() {
   }
 
   testWidgets('renders app bar, masked token and staff rows', (tester) async {
-    await pump(tester, _FakeRepo({1: _page(1, [_m(1), _m(2)], 1)}));
+    await pump(
+      tester,
+      _FakeRepo({
+        1: _page(1, [_m(1), _m(2)], 1),
+      }),
+    );
 
     expect(find.text('Staff List'), findsOneWidget);
     expect(find.byIcon(Icons.arrow_back), findsOneWidget);
@@ -75,7 +82,12 @@ void main() {
   });
 
   testWidgets('toggle reveals and re-masks the token', (tester) async {
-    await pump(tester, _FakeRepo({1: _page(1, [_m(1)], 1)}));
+    await pump(
+      tester,
+      _FakeRepo({
+        1: _page(1, [_m(1)], 1),
+      }),
+    );
 
     await tester.tap(find.byTooltip('Show token'));
     await tester.pump();
@@ -86,16 +98,17 @@ void main() {
     expect(find.text('SECRET123'), findsNothing);
   });
 
-  testWidgets('Case 1: short list auto-loads next page without interaction',
-      (tester) async {
-    final repo = _FakeRepo(
-      {
-        1: _page(1, [_m(1)], 2),
-        2: _page(2, [_m(2)], 2),
-      },
-      latency: const Duration(milliseconds: 50),
-    );
-    await pump(tester, repo); // settles through page 1 AND the auto-fired page 2
+  testWidgets('Case 1: short list auto-loads next page without interaction', (
+    tester,
+  ) async {
+    final repo = _FakeRepo({
+      1: _page(1, [_m(1)], 2),
+      2: _page(2, [_m(2)], 2),
+    }, latency: const Duration(milliseconds: 50));
+    await pump(
+      tester,
+      repo,
+    ); // settles through page 1 AND the auto-fired page 2
 
     expect(repo.requested, [1, 2]);
     expect(find.text('u1@reqres.in'), findsOneWidget); // kept
@@ -105,8 +118,9 @@ void main() {
     expect(find.text('Loading…'), findsNothing);
   });
 
-  testWidgets('Case 2: long list auto-loads on reaching the bottom',
-      (tester) async {
+  testWidgets('Case 2: long list auto-loads on reaching the bottom', (
+    tester,
+  ) async {
     final repo = _FakeRepo({
       1: _page(1, List.generate(30, _m), 2),
       2: _page(2, [_m(31)], 2),
@@ -124,9 +138,12 @@ void main() {
     expect(find.text('u31@reqres.in'), findsOneWidget);
   });
 
-  testWidgets('failed append stops auto-loading and offers Retry',
-      (tester) async {
-    final repo = _FakeRepo({1: _page(1, [_m(1)], 3)}); // page 2 -> failure
+  testWidgets('failed append stops auto-loading and offers Retry', (
+    tester,
+  ) async {
+    final repo = _FakeRepo({
+      1: _page(1, [_m(1)], 3),
+    }); // page 2 -> failure
     await pump(tester, repo);
     await tester.pumpAndSettle();
 
@@ -139,15 +156,29 @@ void main() {
   });
 
   testWidgets('no load-more UI on last page', (tester) async {
-    await pump(tester, _FakeRepo({1: _page(1, [_m(1)], 1)}));
+    await pump(
+      tester,
+      _FakeRepo({
+        1: _page(1, [_m(1)], 1),
+      }),
+    );
     expect(find.text('Load more'), findsNothing);
     expect(find.text('Loading…'), findsNothing);
   });
 
   testWidgets('empty result shows empty state', (tester) async {
-    await pump(tester, _FakeRepo({
-      1: const StaffPage(items: [], page: 1, perPage: 0, total: 0, totalPages: 0),
-    }));
+    await pump(
+      tester,
+      _FakeRepo({
+        1: const StaffPage(
+          items: [],
+          page: 1,
+          perPage: 0,
+          total: 0,
+          totalPages: 0,
+        ),
+      }),
+    );
     expect(find.text('No staff found'), findsOneWidget);
   });
 
@@ -160,7 +191,9 @@ void main() {
   testWidgets('logout button invokes callback', (tester) async {
     var loggedOut = 0;
     final model = StaffDirectoryViewModel(
-      repository: _FakeRepo({1: _page(1, [_m(1)], 1)}),
+      repository: _FakeRepo({
+        1: _page(1, [_m(1)], 1),
+      }),
       sessionStore: store,
     );
     await tester.pumpWidget(

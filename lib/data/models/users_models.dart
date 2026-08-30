@@ -11,12 +11,12 @@ class UserDto {
   });
 
   factory UserDto.fromJson(Map<String, dynamic> json) => UserDto(
-        id: (json['id'] as num?)?.toInt() ?? 0,
-        email: json['email'] as String? ?? '',
-        firstName: json['first_name'] as String? ?? '',
-        lastName: json['last_name'] as String? ?? '',
-        avatar: json['avatar'] as String? ?? '',
-      );
+    id: (json['id'] as num?)?.toInt() ?? 0,
+    email: json['email'] as String? ?? '',
+    firstName: json['first_name'] as String? ?? '',
+    lastName: json['last_name'] as String? ?? '',
+    avatar: json['avatar'] as String? ?? '',
+  );
 
   final int id;
   final String email;
@@ -25,12 +25,12 @@ class UserDto {
   final String avatar;
 
   StaffMember toDomain() => StaffMember(
-        id: id,
-        email: email,
-        firstName: firstName,
-        lastName: lastName,
-        avatarUrl: avatar,
-      );
+    id: id,
+    email: email,
+    firstName: firstName,
+    lastName: lastName,
+    avatarUrl: avatar,
+  );
 }
 
 /// Raw DTO for the paginated `GET /users` envelope.
@@ -52,9 +52,9 @@ class UsersPageDto {
       totalPages: (json['total_pages'] as num?)?.toInt() ?? 0,
       data: raw is List
           ? raw
-              .whereType<Map<String, dynamic>>()
-              .map(UserDto.fromJson)
-              .toList(growable: false)
+                .whereType<Map<String, dynamic>>()
+                .map(UserDto.fromJson)
+                .toList(growable: false)
           : const [],
     );
   }
@@ -66,10 +66,10 @@ class UsersPageDto {
   final List<UserDto> data;
 
   StaffPage toDomain() => StaffPage(
-        items: data.map((dto) => dto.toDomain()).toList(growable: false),
-        page: page,
-        perPage: perPage,
-        total: total,
-        totalPages: totalPages,
-      );
+    items: data.map((dto) => dto.toDomain()).toList(growable: false),
+    page: page,
+    perPage: perPage,
+    total: total,
+    totalPages: totalPages,
+  );
 }
