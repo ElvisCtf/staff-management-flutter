@@ -71,7 +71,9 @@ class _LoginViewState extends State<LoginView> {
     return Scaffold(
       appBar: AppBar(title: const Text('')),
       body: SafeArea(
-        child: Center(
+        child: Align(
+          // Bias the form toward the top third instead of dead-center.
+          alignment: const Alignment(0, -0.35),
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(
               horizontal: AppTheme.gutter,
