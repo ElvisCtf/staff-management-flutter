@@ -136,8 +136,11 @@ void main() {
   ) async {
     await pump(tester);
     expect(_passwordObscured(tester), isTrue);
+    // Masked uses the plain eye (action = reveal), same as the token toggle.
+    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
     await tester.tap(find.byTooltip('Show password'));
     await tester.pump();
     expect(_passwordObscured(tester), isFalse);
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
   });
 }

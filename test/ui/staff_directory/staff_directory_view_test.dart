@@ -89,9 +89,12 @@ void main() {
       }),
     );
 
+    // Masked = plain eye (action = reveal), matching the password toggle.
+    expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
     await tester.tap(find.byTooltip('Show token'));
     await tester.pump();
     expect(find.text('SECRET123'), findsOneWidget);
+    expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
 
     await tester.tap(find.byTooltip('Hide token'));
     await tester.pump();

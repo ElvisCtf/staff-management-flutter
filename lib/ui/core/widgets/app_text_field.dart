@@ -51,10 +51,12 @@ class AppTextField extends StatelessWidget {
         errorText: errorText,
         suffixIcon: isPassword
             ? IconButton(
+                // Action-based convention (matches the token toggle):
+                // plain eye = masked, tap to reveal; slashed eye = shown.
                 icon: Icon(
                   obscureText
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
                 ),
                 onPressed: onToggleVisibility,
                 tooltip: obscureText ? 'Show password' : 'Hide password',
