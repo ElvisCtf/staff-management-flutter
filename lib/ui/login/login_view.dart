@@ -101,7 +101,12 @@ class _LoginViewState extends State<LoginView> {
                         labelText: 'Email Address',
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.email],
+                        // .username is the content type iOS matches saved
+                        // password entries against (keyboard stays email).
+                        autofillHints: const [
+                          AutofillHints.username,
+                          AutofillHints.email,
+                        ],
                         validator: LoginValidators.email,
                       ),
                       const SizedBox(height: 16),
