@@ -30,23 +30,44 @@ class _StaffDirectoryViewState extends State<StaffDirectoryView> {
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+    widget.viewModel.addListener(_onViewModelChanged);
     widget.viewModel.load();
   }
 
   @override
   void dispose() {
+    widget.viewModel.removeListener(_onViewModelChanged);
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
     super.dispose();
   }
 
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
-    final position = _scrollController.position;
-    if (position.pixels >= position.maxScrollExtent - _loadMoreOffset) {
-      widget.viewModel.loadMore();
+  void _onViewModelChanged() {
+    if (widget.viewModel.state.status == StaffListStatus.ready) {
+      _scheduleAutoFill();
     }
+  }
+
+  void _onScroll() => _scheduleAutoFill();
+
+  /// Loads the next page automatically once the bottom (within
+  /// [_loadMoreOffset]) is within reach — including the case where the loaded
+  /// pages do not even fill the viewport, so no manual interaction is needed.
+  void _scheduleAutoFill() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final state = widget.viewModel.state;
+      // A failed append requires an explicit Retry, never an auto-loop.
+      if (!state.hasMore || state.isLoadingMore || state.loadMoreFailure != null) {
+        return;
+      }
+      if (!_scrollController.hasClients) return;
+      final position = _scrollController.position;
+      if (position.maxScrollExtent - position.pixels <= _loadMoreOffset) {
+        widget.viewModel.loadMore();
+      }
+    });
   }
 
   @override
@@ -108,7 +129,7 @@ class _StaffDirectoryViewState extends State<StaffDirectoryView> {
                         }
                         return _ListFooter(
                           state: state,
-                          onRetry: widget.viewModel.loadMore,
+                          onLoadMore: widget.viewModel.loadMore,
                         );
                       },
                       separatorBuilder: (_, _) => const Divider(height: 1),
@@ -219,12 +240,18 @@ class _StaffTile extends StatelessWidget {
   }
 }
 
-/// Footer row: spinner while fetching, retriable message on failure.
+/// Footer row at the bottom of the list.
+///
+/// - fetching next page: spinner ("Loading…"),
+/// - failed append: message + Retry,
+/// - more pages pending (rare idle frame before auto-load kicks in):
+///   passive "Load more" indicator,
+/// - last page reached: nothing.
 class _ListFooter extends StatelessWidget {
-  const _ListFooter({required this.state, required this.onRetry});
+  const _ListFooter({required this.state, required this.onLoadMore});
 
   final StaffDirectoryState state;
-  final VoidCallback onRetry;
+  final VoidCallback onLoadMore;
 
   @override
   Widget build(BuildContext context) {
@@ -241,7 +268,7 @@ class _ListFooter extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
               SizedBox(width: 12),
-              Text('Load more…'),
+              Text('Loading…'),
             ],
           ),
         ),
@@ -255,8 +282,24 @@ class _ListFooter extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(state.loadMoreErrorMessage ?? 'Server Error'),
-            TextButton(onPressed: onRetry, child: const Text('Retry')),
+            TextButton(onPressed: onLoadMore, child: const Text('Retry')),
           ],
+        ),
+      );
+    }
+
+    if (state.hasMore) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: const [
+              Icon(Icons.expand_more, size: 20),
+              SizedBox(width: 6),
+              Text('Load more'),
+            ],
+          ),
         ),
       );
     }

@@ -10,13 +10,15 @@ import 'package:staff_management_flutter/ui/staff_directory/staff_directory_view
 import 'package:staff_management_flutter/ui/staff_directory/staff_directory_view_model.dart';
 
 class _FakeRepo implements StaffRepository {
-  _FakeRepo(this.pages);
+  _FakeRepo(this.pages, {this.latency = Duration.zero});
   final Map<int, StaffPage> pages;
+  final Duration latency;
   final requested = <int>[];
 
   @override
   Future<Result<StaffPage>> fetchPage(int page) async {
     requested.add(page);
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
     final p = pages[page];
     return p == null ? const FailureResult(NetworkFailure()) : Success(p);
   }
@@ -84,25 +86,62 @@ void main() {
     expect(find.text('SECRET123'), findsNothing);
   });
 
-  testWidgets('loadMore appends second page below the first', (tester) async {
-    final repo = _FakeRepo({
-      1: _page(1, [_m(1)], 2),
-      2: _page(2, [_m(2)], 2),
-    });
-    final model = await pump(tester, repo);
-    expect(find.text('u1@reqres.in'), findsOneWidget);
+  testWidgets('Case 1: short list auto-loads next page without interaction',
+      (tester) async {
+    final repo = _FakeRepo(
+      {
+        1: _page(1, [_m(1)], 2),
+        2: _page(2, [_m(2)], 2),
+      },
+      latency: const Duration(milliseconds: 50),
+    );
+    await pump(tester, repo); // settles through page 1 AND the auto-fired page 2
 
-    await model.loadMore();
+    expect(repo.requested, [1, 2]);
+    expect(find.text('u1@reqres.in'), findsOneWidget); // kept
+    expect(find.text('u2@reqres.in'), findsOneWidget); // appended
+    // Last page reached: all footer affordances gone.
+    expect(find.text('Load more'), findsNothing);
+    expect(find.text('Loading…'), findsNothing);
+  });
+
+  testWidgets('Case 2: long list auto-loads on reaching the bottom',
+      (tester) async {
+    final repo = _FakeRepo({
+      1: _page(1, List.generate(30, _m), 2),
+      2: _page(2, [_m(31)], 2),
+    });
+    await pump(tester, repo);
+
+    // At the top, page 2 must NOT have been fetched yet.
+    expect(repo.requested, [1]);
+    expect(find.text('u31@reqres.in'), findsNothing);
+
+    await tester.fling(find.byType(ListView), const Offset(0, -4000), 6000);
     await tester.pumpAndSettle();
 
     expect(repo.requested, contains(2));
-    expect(find.text('u1@reqres.in'), findsOneWidget); // still present
-    expect(find.text('u2@reqres.in'), findsOneWidget); // appended
+    expect(find.text('u31@reqres.in'), findsOneWidget);
+  });
+
+  testWidgets('failed append stops auto-loading and offers Retry',
+      (tester) async {
+    final repo = _FakeRepo({1: _page(1, [_m(1)], 3)}); // page 2 -> failure
+    await pump(tester, repo);
+    await tester.pumpAndSettle();
+
+    expect(
+      repo.requested.where((p) => p == 2).length,
+      1, // exactly one attempt, no retry loop
+    );
+    expect(find.text('Retry'), findsOneWidget);
+    expect(find.text('u1@reqres.in'), findsOneWidget); // prior data kept
   });
 
   testWidgets('no load-more UI on last page', (tester) async {
     await pump(tester, _FakeRepo({1: _page(1, [_m(1)], 1)}));
-    expect(find.text('Load more…'), findsNothing);
+    expect(find.text('Load more'), findsNothing);
+    expect(find.text('Loading…'), findsNothing);
   });
 
   testWidgets('empty result shows empty state', (tester) async {
