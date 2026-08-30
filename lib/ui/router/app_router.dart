@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/di/injector.dart';
 import '../login/login_screen.dart';
+import '../staff_directory/staff_directory_screen.dart';
 
 /// Centralised route names + generation.
 class AppRouter {
@@ -18,10 +19,10 @@ class AppRouter {
           settings: settings,
         );
       case staffDirectory:
-        // Real screen lands in Phase 3 (feature/staff-directory).
         return MaterialPageRoute<void>(
-          builder: (_) => const Scaffold(
-            body: Center(child: Text('Staff Directory (coming in Phase 3)')),
+          builder: (_) => StaffDirectoryScreen(
+            staffRepository: sl(),
+            sessionStore: sl(),
           ),
           settings: settings,
         );

@@ -8,6 +8,7 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   configureCoreDependencies();
   configureAuthDependencies();
+  configureStaffDependencies();
   runApp(const StaffManagementApp());
 }
 
