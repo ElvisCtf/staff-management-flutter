@@ -85,7 +85,11 @@ class _LoginViewState extends State<LoginView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Text('LOGIN', style: AppTheme.title),
+                      const Text(
+                        'LOGIN',
+                        textAlign: TextAlign.center,
+                        style: AppTheme.title,
+                      ),
                       const SizedBox(height: 32),
                       AppTextField(
                         controller: _emailController,
