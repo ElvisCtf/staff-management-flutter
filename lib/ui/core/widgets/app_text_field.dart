@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Text field styled per the app theme.
 ///
-/// For password fields pass [isObscured]; the field then renders a
+/// For password fields pass [isPassword]; the field then renders a
 /// visibility toggle whose state is owned by the parent via
 /// [obscureText] + [onToggleVisibility].
 class AppTextField extends StatelessWidget {
@@ -18,6 +18,7 @@ class AppTextField extends StatelessWidget {
     this.onToggleVisibility,
     this.onSubmitted,
     this.errorText,
+    this.validator,
     this.autofillHints,
   });
 
@@ -31,6 +32,7 @@ class AppTextField extends StatelessWidget {
   final VoidCallback? onToggleVisibility;
   final ValueChanged<String>? onSubmitted;
   final String? errorText;
+  final FormFieldValidator<String>? validator;
   final Iterable<String>? autofillHints;
 
   @override
@@ -41,6 +43,7 @@ class AppTextField extends StatelessWidget {
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       autofillHints: autofillHints,
+      validator: validator,
       onFieldSubmitted: onSubmitted,
       decoration: InputDecoration(
         hintText: hintText,

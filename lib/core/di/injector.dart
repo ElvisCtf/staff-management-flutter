@@ -2,7 +2,10 @@ import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 
 import '../../config/env.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../data/services/auth_service.dart';
 import '../network/api_client.dart';
+import '../session/session_store.dart';
 
 /// Global service locator.
 final GetIt sl = GetIt.instance;
@@ -18,6 +21,20 @@ void configureCoreDependencies({http.Client? httpClient}) {
       httpClient: httpClient ?? http.Client(),
       baseUrl: Env.baseUrl,
       apiKey: Env.apiKey,
+    ),
+  );
+  sl.registerLazySingleton<SessionStore>(SessionStore.new);
+}
+
+/// Login feature registrations (auth service + repository).
+void configureAuthDependencies() {
+  sl.registerLazySingleton<AuthService>(
+    () => AuthService(apiClient: sl<ApiClient>()),
+  );
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(
+      service: sl<AuthService>(),
+      sessionSink: sl<SessionStore>(),
     ),
   );
 }
