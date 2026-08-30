@@ -54,6 +54,10 @@ issues, each fixed with tests before re-review:
    `fix(staff): auto-load next page without manual press` (post-frame
    bottom-proximity check + passive footer, auto-trigger on both short and long
    lists).
+5. **Eye-icon convention mismatch** (password field vs. token toggle) — fixed
+   on `fix/ui-adjustment` to one action-based rule everywhere: plain eye =
+   masked, slashed eye = revealed; icon-state regression assertions added to
+   both toggle tests.
 
 This log demonstrates the agent producing a plan, self-verifying with
 `flutter analyze` + `flutter test` before every commit, and iterating against
