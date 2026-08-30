@@ -3,7 +3,9 @@ import 'package:http/http.dart' as http;
 
 import '../../config/env.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/staff_repository.dart';
 import '../../data/services/auth_service.dart';
+import '../../data/services/staff_service.dart';
 import '../network/api_client.dart';
 import '../session/session_store.dart';
 
@@ -36,5 +38,15 @@ void configureAuthDependencies() {
       service: sl<AuthService>(),
       sessionSink: sl<SessionStore>(),
     ),
+  );
+}
+
+/// Staff Directory feature registrations (staff service + repository).
+void configureStaffDependencies() {
+  sl.registerLazySingleton<StaffService>(
+    () => StaffService(apiClient: sl<ApiClient>()),
+  );
+  sl.registerLazySingleton<StaffRepository>(
+    () => StaffRepositoryImpl(service: sl<StaffService>()),
   );
 }
