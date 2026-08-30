@@ -15,6 +15,10 @@ the resulting commits per phase.
 - **Feature-branch execution:** Work split across `main`, `feature/login`,
   `feature/staff-directory` with self-verification (`flutter analyze` +
   `flutter test`) gating every commit/merge.
+- **Review gates on the running app:** the human ran the app on a simulator and
+  requested UI changes (center the LOGIN title; bias the form toward the top);
+  fixes were committed on the open feature branch and only then merged after
+  explicit approval.
 
 ## Agent guardrails applied
 
@@ -28,10 +32,10 @@ the resulting commits per phase.
 
 | Phase | Scope | Branch | Key commits |
 |------|-------|--------|-------------|
-| 0 | Scaffold, docs, secrets config | main | _(this phase)_ |
-| 1 | Core: Result, ApiClient, theme, DI | main | |
-| 2 | Login feature + tests | feature/login | |
-| 3 | Staff Directory feature + tests | feature/staff-directory | |
+| 0 | Scaffold, docs, secrets config | main | `chore: scaffold flutter project, docs, and secure env config` |
+| 1 | Core: Result, ApiClient, theme, DI | main | `feat(core): add network, result and DI foundations` |
+| 2 | Login feature + tests | feature/login | `feat(auth)`, `feat(login)`, `fix(login)` x2 → merge |
+| 3 | Staff Directory feature + tests | feature/staff-directory | `feat(staff)` data layer, `feat(staff)` presentation |
 | 4 | Navigation & session integration | main | |
 | 5 | Polish, hardening, docs | main | |
 
